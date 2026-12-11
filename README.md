@@ -14,3 +14,7 @@ Each subject has its own `analytics.js`. Set `GC_CODE` there to a GoatCounter si
 ## Updating an app
 
 The apps are exported from claude.ai artifacts. To update one, replace its `index.html` with the new export, then add back the line `<script src="../analytics.js"></script>` before `</head>` and, in the quiz apps, the two `window.jurismEvent(...)` lines in `start()` and `results()`.
+
+## Landing pages
+
+`tools/make_landing.py` writes both subject landing pages (adire band, hand-drawn Lady Justice and gavel icons). Run `python3 tools/make_landing.py .` from the repo root after editing it.
