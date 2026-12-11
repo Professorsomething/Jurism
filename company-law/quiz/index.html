@@ -111,6 +111,7 @@
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<script src="../analytics.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -196,6 +197,7 @@
 
   let tick = null, hiddenAt = 0;
   function start(items, keepAll) {
+    if (window.jurismEvent) window.jurismEvent(keepAll ? "quiz-retry" : "quiz-start", opts.topic || "all");
     let list = shuffle(items);
     if (!keepAll && opts.count !== "all") list = list.slice(0, +opts.count);
     run = { list: list.map((it) => ({ it, options: shuffle([it.right, ...it.wrong]), picked: null, ms: 0, t0: 0 })), i: 0, retry: !!keepAll, set: keepAll ? "Retry of missed questions" : setLabel(), by: opts.by, id: String(Date.now()) };
@@ -238,6 +240,7 @@
     const right = ans.filter((x) => x.options[x.picked] === x.it.right);
     const wrong = ans.filter((x) => x.options[x.picked] !== x.it.right);
     const pct = ans.length ? Math.round((right.length / ans.length) * 100) : 0;
+    if (window.jurismEvent) window.jurismEvent("quiz-finish", (Math.floor(pct / 10) * 10) + "pct");
     clearInterval(tick);
     best.last = `${right.length}/${ans.length} (${pct}%)`; try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {}
     const pts = right.reduce((s, x) => s + 100 + bonus(x.ms), 0), ms = ans.reduce((s, x) => s + x.ms, 0);

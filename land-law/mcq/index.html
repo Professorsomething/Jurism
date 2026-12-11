@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Land Law MCQ</title>
-<meta name="claude:search" content="Land Law MCQ: multiple-choice practice on every past question from 2001/02 to 2025/26, by exam year or by topic, with a case deep dive">
+<meta name="claude:search" content="Land Law MCQ: multiple-choice practice on every past question from 2001/02 to 2025/26, grouped by topic, with a case deep dive">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
@@ -113,6 +113,7 @@
   .why .setin.small { display: block; }
   .tag.out { color: #8a4b00; border-color: #efc98c; background: #fff6e8; white-space: normal; }
 </style>
+<script src="../analytics.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -133,8 +134,7 @@
   const ITEMS = M.map(([pq, stem, right, wrong, why, src, kind, topic], n) => ({ n, pq, stem, right, wrong, why, src, kind, topic, meta: PQ[pq] }));
   const TOP = Object.fromEntries(TOPICS.map(([id, name, set]) => [id, { id, name, set }]));
   let best = {}; try { best = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
-  const opts = { by: best.by === "topic" ? "topic" : "year", session: "all", pq: "all", topic: "all", kind: "all", count: "20" };
-  const KINDS = [["all", "All"], ["law", "Law and rules"], ["case", "Cases: facts and reasoning"]];
+  const opts = { by: "topic", topic: "all", count: "20" };
   const nCase = ITEMS.filter((x) => x.kind === "case").length;
   let run = null;
 
@@ -144,34 +144,21 @@
   const pqLabel = (m, s) => `${s && s !== "all" && m.session !== s ? s : m.session} ${numIn(m, s || "all")}`;
   const alsoTxt = (m) => (m.also || []).length ? ` <span class="also">Also set as ${m.also.map((a) => esc(a[0] + " " + a[1])).join(", ").replace(/, ([^,]*)$/, " and $1")}.</span>` : "";
   const natKey = (n) => n.replace(/^Test /, "Z").replace(/\d+/g, (d) => d.padStart(2, "0"));
-  const pool = () => ITEMS.filter((it) => (opts.by === "topic" ? (opts.topic === "all" || it.topic === opts.topic) : (inSession(it.meta, opts.session) && (opts.pq === "all" || it.pq === opts.pq))) && (opts.kind === "all" || it.kind === opts.kind));
-  const tcount = (id) => ITEMS.filter((it) => it.topic === id && (opts.kind === "all" || it.kind === opts.kind)).length;
+  const pool = () => ITEMS.filter((it) => opts.topic === "all" || (opts.topic === "cases" ? it.kind === "case" : it.topic === opts.topic));
   const srcTag = (s) => !s ? "" : /outside/i.test(s) ? `<span class="tag out">Outside the notes</span>` : `<span class="tag">${esc(s)}</span>`;
   const count = (id) => ITEMS.filter((it) => it.pq === id).length;
   const pqsFor = (s) => Object.entries(PQ).filter(([id, m]) => inSession(m, s)).sort((a, b) => natKey(numIn(a[1], s)).localeCompare(natKey(numIn(b[1], s))));
 
   function home() {
-    if (opts.pq !== "all" && !inSession(PQ[opts.pq], opts.session)) opts.pq = "all";
     const n = pool().length;
-    const optList = opts.session === "all"
-      ? SESSIONS.map(([s]) => `<optgroup label="${s}">${pqsFor(s).filter(([, m]) => m.session === s).map(([id, m]) => `<option value="${id}" ${opts.pq === id ? "selected" : ""}>${esc(m.num)}: ${esc(m.topic)}</option>`).join("")}</optgroup>`).join("")
-      : pqsFor(opts.session).map(([id, m]) => `<option value="${id}" ${opts.pq === id ? "selected" : ""}>${esc(numIn(m, opts.session))}: ${esc(m.topic)}${m.session !== opts.session ? ` (first set ${m.session} ${m.num})` : ""}</option>`).join("");
+    const t = TOP[opts.topic];
     $app.innerHTML = `
       <span class="eyebrow">Land Law MCQ</span>
-      <h1>MCQ practice on the past questions</h1>
-      <p class="lede">${ITEMS.length} multiple-choice questions built from the answers to the past questions, 2001/02 to 2025/26. ${nCase} of them are a deep dive on the cases: what happened, what the court decided and why. Practise by exam year or by topic. Each question tells you which past question it comes from and explains the right answer in plain English, with the page of the notes to read.</p>
-      <div class="field"><span id="byLbl">Group questions by</span>
-        <div class="pills seg" role="group" aria-labelledby="byLbl">${[["year", "Exam year"], ["topic", "Topic"]].map(([k, l]) => `<button class="pill" type="button" data-by="${k}" aria-pressed="${opts.by === k}">${l}</button>`).join("")}</div></div>
-      ${opts.by === "year" ? `
-      <div class="field"><label for="selSession">Session</label>
-        <select id="selSession"><option value="all">All sessions</option>${SESSIONS.map(([s, l]) => `<option value="${s}" ${opts.session === s ? "selected" : ""}>${s} (${l.toLowerCase()})</option>`).join("")}</select></div>
-      <div class="field"><label for="selPq">Past question</label>
-        <select id="selPq"><option value="all">All past questions${opts.session === "all" ? "" : " in " + opts.session}</option>${optList}</select></div>` : `
+      <h1>MCQ practice by topic</h1>
+      <p class="lede">${ITEMS.length} multiple-choice questions built from the answers to the past questions, 2001/02 to 2025/26. Choose a topic and how many questions you want. Every answer is explained in plain English, with the page of the notes to read.</p>
       <div class="field"><label for="selTopic">Topic</label>
-        <select id="selTopic"><option value="all">All topics</option>${TOPICS.map(([id, name]) => `<option value="${id}" ${opts.topic === id ? "selected" : ""}>${esc(name)} (${tcount(id)})</option>`).join("")}</select>
-        ${opts.topic !== "all" ? `<p class="setin"><b>Set in</b> ${esc(TOP[opts.topic].set)}</p>` : ""}</div>`}
-      <div class="field"><span id="kindLbl">Question type</span>
-        <div class="pills" role="group" aria-labelledby="kindLbl">${KINDS.map(([k, l]) => `<button class="pill" type="button" data-kind="${k}" aria-pressed="${opts.kind === k}">${l}</button>`).join("")}</div></div>
+        <select id="selTopic"><option value="all" ${opts.topic === "all" ? "selected" : ""}>All topics (${ITEMS.length})</option>${TOPICS.map(([id, name]) => `<option value="${id}" ${opts.topic === id ? "selected" : ""}>${esc(name)} (${ITEMS.filter((it) => it.topic === id).length})</option>`).join("")}<option value="cases" ${opts.topic === "cases" ? "selected" : ""}>Case deep dive: facts and reasoning, all topics (${nCase})</option></select>
+        ${t ? `<p class="setin"><b>Set in</b> ${esc(t.set)}</p>` : opts.topic === "cases" ? `<p class="setin">Questions on the cases only: what happened, what the court decided and why.</p>` : ""}</div>
       <div class="field"><span id="cntLbl">How many questions?</span>
         <div class="pills" role="group" aria-labelledby="cntLbl">${["10", "20", "40", "all"].map((c) => `<button class="pill" type="button" data-count="${c}" aria-pressed="${opts.count === c}">${c === "all" ? "All" : c}</button>`).join("")}</div></div>
       <p class="avail">${n} question${n === 1 ? "" : "s"} available for this choice.${best.last ? ` Your last score: ${esc(best.last)}.` : ""}</p>
@@ -180,20 +167,16 @@
         <p>Notes by <b>Halleluyah Omole</b> and <b>Oyinkansola Oyawoye</b>. Special thanks to them.</p>
         <p>Compiled by <a href="https://linkedin.com/in/isaacadebi" target="_blank" rel="noopener">Isaac Adebiyi</a>.</p>
       </div>`;
-    const on = (id, f) => { const el = document.getElementById(id); if (el) el.onchange = f; };
-    on("selSession", (e) => { opts.session = e.target.value; opts.pq = "all"; home(); });
-    on("selPq", (e) => { opts.pq = e.target.value; home(); });
-    on("selTopic", (e) => { opts.topic = e.target.value; home(); });
-    $app.querySelectorAll("[data-by]").forEach((b) => b.onclick = () => { opts.by = b.dataset.by; best.by = opts.by; try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {} home(); });
-    $app.querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => { opts.kind = b.dataset.kind; home(); });
+    document.getElementById("selTopic").onchange = (e) => { opts.topic = e.target.value; home(); };
     $app.querySelectorAll("[data-count]").forEach((b) => b.onclick = () => { opts.count = b.dataset.count; home(); });
     document.getElementById("startBtn").onclick = () => start(pool());
   }
 
   function start(items, keepAll) {
+    if (window.jurismEvent) window.jurismEvent(keepAll ? "quiz-retry" : "quiz-start", opts.topic || "all");
     let list = shuffle(items);
     if (!keepAll && opts.count !== "all") list = list.slice(0, +opts.count);
-    run = { list: list.map((it) => ({ it, options: shuffle([it.right, ...it.wrong]), picked: null })), i: 0, ses: opts.by === "year" ? opts.session : "all", by: opts.by };
+    run = { list: list.map((it) => ({ it, options: shuffle([it.right, ...it.wrong]), picked: null })), i: 0, ses: "all", by: "topic" };
     question();
   }
 
@@ -229,6 +212,7 @@
     const right = ans.filter((x) => x.options[x.picked] === x.it.right);
     const wrong = ans.filter((x) => x.options[x.picked] !== x.it.right);
     const pct = ans.length ? Math.round((right.length / ans.length) * 100) : 0;
+    if (window.jurismEvent) window.jurismEvent("quiz-finish", (Math.floor(pct / 10) * 10) + "pct");
     best.last = `${right.length}/${ans.length} (${pct}%)`; try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) {}
     const by = {};
     ans.forEach((x) => { const key = run.by === "topic" ? x.it.topic : x.it.pq; const b = by[key] || (by[key] = { m: x.it.meta, tp: TOP[x.it.topic], r: 0, t: 0 }); b.t++; if (x.options[x.picked] === x.it.right) b.r++; });
