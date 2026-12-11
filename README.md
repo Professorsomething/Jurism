@@ -17,4 +17,4 @@ The apps are exported from claude.ai artifacts. To update one, replace its `inde
 
 ## Landing pages
 
-`tools/make_landing.py` writes both subject landing pages (survey-plan and share-certificate art from tools/hero_*.js, scales and hand-drawn gavel icons). Run `python3 tools/make_landing.py .` from the repo root after editing it.
+`tools/make_landing.py` writes both subject landing pages: a full-screen backdrop (survey plan from `tools/bg_land.js`, share certificate from `tools/bg_co.js`) with the options on top, and the scales and gavel icons from `tools/icons.py`. Run `python3 tools/make_landing.py .` from the repo root.
