@@ -17,4 +17,4 @@ The apps are exported from claude.ai artifacts. To update one, replace its `inde
 
 ## Landing pages
 
-`tools/make_landing.py` writes both subject landing pages (adire band, hand-drawn Lady Justice and gavel icons). Run `python3 tools/make_landing.py .` from the repo root after editing it.
+`tools/make_landing.py` writes both subject landing pages (adire band, scales and hand-drawn gavel icons). Run `python3 tools/make_landing.py .` from the repo root after editing it.
