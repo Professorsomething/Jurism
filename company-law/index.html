@@ -11,7 +11,10 @@
   :root { --a: #1c3458; --a2: #2f5ea8; --dye: #24366e; --light: #dfe6fb; --paper: #f5f6fa; --ink: #1d2320; --ink2: #4d5852; --rule: #e3e1da; color-scheme: light; }
   * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); overflow-x: clip; }
-  .band { display: block; width: 100%; height: clamp(130px, 22vw, 220px); background: var(--dye); }
+  .heroWrap { background: #eef2f8; border-bottom: 1px solid var(--rule); }
+  .band { display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 800 / 250; height: auto; }
+  a.card { border-color: #c9d3e4; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #d8e0ee; }
+  @media (prefers-reduced-motion: no-preference) { .seal { animation: sp 90s linear infinite; transform-origin: center; transform-box: fill-box; } @keyframes sp { to { transform: rotate(360deg); } } }
   main { max-width: 820px; margin: 0 auto; padding: 36px 20px 40px; }
   .kick { font-size: 13px; font-weight: 600; color: var(--a2); margin: 0 0 6px; }
   h1 { font: 700 clamp(34px, 6vw, 48px)/1.05 Fraunces, Georgia, serif; margin: 0 0 12px; color: var(--a); }
@@ -34,7 +37,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></svg>
-<svg class="band" id="band" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Adire textile pattern"></svg>
+<div class="heroWrap"><svg class="band" id="band" viewBox="0 0 800 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A share certificate with an engraved border and a company seal"></svg></div>
 <main>
   <p class="kick">Jurism</p>
   <h1>Company Law</h1>
@@ -66,26 +69,49 @@
 </main>
 <script>
 {
-  const DYE = "#24366e", LIGHT = "#dfe6fb", Z = 50, W = 1000, H = 200;
-  const shade = (h) => { const n = parseInt(h.slice(1), 16), f = (v) => Math.round(v * .82).toString(16).padStart(2, "0"); return "#" + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); };
-  const L = (d, w) => '<path d="' + d + '" fill="none" stroke="' + LIGHT + '" stroke-width="' + (w || 2.2) + '" stroke-linecap="round"/>';
-  function motif(type, x, y, bg) {
-    const c = x + Z / 2, m = y + Z / 2;
-    let s = '<rect x="' + x + '" y="' + y + '" width="' + Z + '" height="' + Z + '" fill="' + bg + '"/>';
-    if (type === 0) for (let r = Z * .42; r > 3; r -= Z * .1) s += '<circle cx="' + c + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + LIGHT + '" stroke-width="2"/>';
-    if (type === 1) { let d = ""; for (let i = 0; i < 120; i++) { const t = i / 120 * Math.PI * 6, r = i / 120 * Z * .42; d += (i ? "L" : "M") + (c + Math.cos(t) * r).toFixed(1) + "," + (m + Math.sin(t) * r).toFixed(1); } s += L(d); }
-    if (type === 2) for (let i = 1; i < 6; i++) s += L("M" + (x + 6) + " " + (y + i * Z / 6) + " Q " + c + " " + (y + i * Z / 6 - 6) + " " + (x + Z - 6) + " " + (y + i * Z / 6));
-    if (type === 3) { s += L("M" + c + " " + (y + 6) + " L" + c + " " + (y + Z - 6)); for (let i = 0; i < 4; i++) { const yy = y + 14 + i * (Z - 24) / 3; s += L("M" + c + " " + (yy + 8) + " Q " + (c - 14) + " " + yy + " " + (c - 18) + " " + (yy - 8)) + L("M" + c + " " + (yy + 8) + " Q " + (c + 14) + " " + yy + " " + (c + 18) + " " + (yy - 8)); } }
-    if (type === 4) for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) s += '<circle cx="' + (x + 8 + i * (Z - 16) / 4) + '" cy="' + (y + 8 + j * (Z - 16) / 4) + '" r="' + ((i + j) % 2 ? 2.2 : 3.6) + '" fill="' + LIGHT + '"/>';
-    if (type === 5) { for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2; s += L("M" + c + " " + m + " L" + (c + Math.cos(t) * Z * .42).toFixed(1) + " " + (m + Math.sin(t) * Z * .42).toFixed(1), 2); } s += '<circle cx="' + c + '" cy="' + m + '" r="' + (Z * .14) + '" fill="' + LIGHT + '"/>'; }
-    if (type === 6) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const xx = x + Z / 6 + i * Z / 3, yy = y + Z / 6 + j * Z / 3; s += L("M" + (xx - 6) + " " + yy + " L" + (xx + 6) + " " + yy + " M" + xx + " " + (yy - 6) + " L" + xx + " " + (yy + 6), 2); }
-    return s;
+const W = 800, H = 250;
+function guilloche(cx, cy, R, r, d, n, col, op) {
+  let p = "";
+  for (let i = 0; i <= 1440; i++) {
+    const t = i / 1440 * Math.PI * 2 * n;
+    const x = (R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t), y = (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t);
+    p += (i ? "L" : "M") + (cx + x).toFixed(1) + "," + (cy + y * .55).toFixed(1);
   }
-  let s = "", k = 0;
-  for (let j = 0; j < H / Z; j++) for (let i = 0; i < W / Z; i++) s += motif((i * 3 + j * 5 + (k++ % 2)) % 7, i * Z, j * Z, (i + j) % 2 ? DYE : shade(DYE));
-  for (let i = 0; i <= W / Z; i++) s += '<line x1="' + i * Z + '" y1="0" x2="' + i * Z + '" y2="' + H + '" stroke="' + LIGHT + '" stroke-opacity=".25"/>';
-  for (let j = 0; j <= H / Z; j++) s += '<line x1="0" y1="' + j * Z + '" x2="' + W + '" y2="' + j * Z + '" stroke="' + LIGHT + '" stroke-opacity=".25"/>';
-  document.getElementById("band").innerHTML = s;
+  return `<path d="${p}" fill="none" stroke="${col}" stroke-width=".6" opacity="${op}"/>`;
+}
+function certificate() {
+  let s = `<rect width="${W}" height="${H}" fill="#eef2f8"/>`;
+  // wave bands top and bottom
+  for (let k = 0; k < 14; k++) {
+    let a = "", b = "";
+    for (let x = 0; x <= W; x += 4) {
+      a += (x ? "L" : "M") + x + "," + (14 + 8 * Math.sin(x / 18 + k * .45)).toFixed(1);
+      b += (x ? "L" : "M") + x + "," + (H - 14 + 8 * Math.sin(x / 18 - k * .45)).toFixed(1);
+    }
+    s += `<path d="${a}" stroke="#2f5ea8" stroke-width=".7" fill="none" opacity=".55"/><path d="${b}" stroke="#2f5ea8" stroke-width=".7" fill="none" opacity=".55"/>`;
+  }
+  s += `<rect x="18" y="34" width="${W - 36}" height="${H - 68}" fill="#fbfcfe" stroke="#1c3458" stroke-width="1.6"/><rect x="24" y="40" width="${W - 48}" height="${H - 80}" fill="none" stroke="#9fb3d4" stroke-width=".8"/>`;
+  // rosettes
+  s += guilloche(120, 125, 80, 29, 48, 29, "#2f5ea8", .55);
+  s += `<text x="120" y="121" text-anchor="middle" font-family="Fraunces,serif" font-weight="700" font-size="20" fill="#1c3458">No. 0001</text><text x="120" y="140" text-anchor="middle" font-family="Inter" font-size="10" fill="#1c3458">Ordinary shares</text>`;
+  // certificate wording
+  s += `<text x="400" y="78" text-anchor="middle" font-family="Fraunces,serif" font-weight="700" font-size="23" fill="#1c3458" letter-spacing="1">SHARE CERTIFICATE</text>`;
+  s += `<text x="400" y="100" text-anchor="middle" font-family="Inter" font-size="11.5" fill="#4a5a75">Incorporated under the Companies and Allied Matters Act 2020</text>`;
+  s += `<line x1="270" y1="132" x2="530" y2="132" stroke="#9fb3d4"/><text x="400" y="126" text-anchor="middle" font-family="Fraunces,serif" font-style="italic" font-size="15" fill="#1c3458">This is to certify that the holder is a member</text>`;
+  s += `<line x1="290" y1="178" x2="400" y2="178" stroke="#1c3458"/><text x="345" y="192" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#4a5a75">Director</text>`;
+  s += `<line x1="420" y1="178" x2="530" y2="178" stroke="#1c3458"/><text x="475" y="192" text-anchor="middle" font-family="Inter" font-size="9.5" fill="#4a5a75">Secretary</text>`;
+  s += `<path d="M300 172 c10 -16 18 4 28 -8 s14 8 24 -4 s10 6 22 -2" fill="none" stroke="#1c3458" stroke-width="1.3"/><path d="M432 172 c8 -12 20 6 30 -6 s10 2 26 -6" fill="none" stroke="#1c3458" stroke-width="1.3"/>`;
+  // seal
+  const sx = 676, sy = 128;
+  let seal = `<g class="seal"><circle cx="${sx}" cy="${sy}" r="62" fill="#c33d3d"/>`;
+  for (let i = 0; i < 48; i++) { const t = i / 48 * Math.PI * 2; seal += `<circle cx="${(sx + Math.cos(t) * 62).toFixed(1)}" cy="${(sy + Math.sin(t) * 62).toFixed(1)}" r="5" fill="#c33d3d"/>`; }
+  seal += `<circle cx="${sx}" cy="${sy}" r="50" fill="none" stroke="#f5c9c4" stroke-width="1.2"/><circle cx="${sx}" cy="${sy}" r="33" fill="none" stroke="#f5c9c4" stroke-width="1"/>`;
+  seal += `<path id="arc" d="M ${sx - 41} ${sy} a 41 41 0 1 1 82 0 a 41 41 0 1 1 -82 0" fill="none"/><text font-family="Inter" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="#fde8e5"><textPath href="#arc">COMMON SEAL · JURISM PLC · RC 2020 ·</textPath></text></g>`;
+  s += seal + `<text x="${sx}" y="${sy + 6}" text-anchor="middle" font-family="Fraunces,serif" font-weight="700" font-size="17" fill="#fde8e5">CAMA</text>`;
+  return s;
+}
+
+document.getElementById("band").innerHTML = certificate();
 }
 </script>
 </body>

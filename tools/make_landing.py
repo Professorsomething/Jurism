@@ -1,4 +1,5 @@
-import sys
+import sys, os
+HERE=os.path.dirname(os.path.abspath(__file__))
 root=sys.argv[1]
 JUSTICE='''<g class="hd clean">
 <circle cx="50" cy="15" r="3.2"/>
@@ -32,6 +33,10 @@ def page(subj):
       c1=("Past questions and answers", "Every paper from 2015/16 to 2025/26, broken into parts, with the law, the cases and how to answer.") if land else ("Past questions and answers","Past questions broken into parts, with the law, the authorities, a visual and an answer outline."),
       c2=("MCQ practice","Multiple-choice questions by topic, plus a case deep dive. Every answer explained in plain English.","mcq/") if land else ("Company Law Quiz","Multiple-choice questions by topic, with CAMA 2020 and UK Companies Act 2006 section drills.","quiz/"),
       foot="Notes by Halleluyah Omole and Oyinkansola Oyawoye, with special thanks to them." if land else "Notes by Halleluyah Omole and Chris Agbata, with special thanks to them.",
+      alt="A survey plan of a plot with beacons, bearings and contour lines" if land else "A share certificate with an engraved border and a company seal",
+      herobg="#f3f7f2" if land else "#eef2f8",
+      cardcss="a.card { border-top: 3px solid var(--a2); }" if land else "a.card { border-color: #c9d3e4; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px #d8e0ee; }",
+      hero=open(HERE+"/hero_land.js").read() if land else open(HERE+"/hero_co.js").read(),
       desc="Land Law past questions and answers and MCQ practice, built from the class notes." if land else "Company Law past questions and answers and a quiz under CAMA 2020, built from the class notes.")
     def tile(icon,label):
         return f'''<svg class="ic" viewBox="0 0 100 100" role="img" aria-label="{label}"><rect width="100" height="100" fill="{t['dye']}"/><circle cx="50" cy="50" r="46" fill="none" stroke="{t['light']}" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="2 5"/>{icon}</svg>'''
@@ -48,7 +53,10 @@ def page(subj):
   :root {{ --a: {t['a']}; --a2: {t['a2']}; --dye: {t['dye']}; --light: {t['light']}; --paper: {t['paper']}; --ink: #1d2320; --ink2: #4d5852; --rule: #e3e1da; color-scheme: light; }}
   * {{ box-sizing: border-box; min-width: 0; }}
   body {{ margin: 0; font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); overflow-x: clip; }}
-  .band {{ display: block; width: 100%; height: clamp(130px, 22vw, 220px); background: var(--dye); }}
+  .heroWrap {{ background: {t['herobg']}; border-bottom: 1px solid var(--rule); }}
+  .band {{ display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 800 / 250; height: auto; }}
+  {t['cardcss']}
+  @media (prefers-reduced-motion: no-preference) {{ .seal {{ animation: sp 90s linear infinite; transform-origin: center; transform-box: fill-box; }} @keyframes sp {{ to {{ transform: rotate(360deg); }} }} }}
   main {{ max-width: 820px; margin: 0 auto; padding: 36px 20px 40px; }}
   .kick {{ font-size: 13px; font-weight: 600; color: var(--a2); margin: 0 0 6px; }}
   h1 {{ font: 700 clamp(34px, 6vw, 48px)/1.05 Fraunces, Georgia, serif; margin: 0 0 12px; color: var(--a); }}
@@ -71,7 +79,7 @@ def page(subj):
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter></svg>
-<svg class="band" id="band" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Adire textile pattern"></svg>
+<div class="heroWrap"><svg class="band" id="band" viewBox="0 0 800 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="{t['alt']}"></svg></div>
 <main>
   <p class="kick">Jurism</p>
   <h1>{t['title']}</h1>
@@ -84,27 +92,7 @@ def page(subj):
 </main>
 <script>
 {{
-  const DYE = "{t['dye']}", LIGHT = "{t['light']}", Z = 50, W = 1000, H = 200;
-  const shade = (h) => {{ const n = parseInt(h.slice(1), 16), f = (v) => Math.round(v * .82).toString(16).padStart(2, "0"); return "#" + f(n >> 16) + f((n >> 8) & 255) + f(n & 255); }};
-  const L = (d, w) => '<path d="' + d + '" fill="none" stroke="' + LIGHT + '" stroke-width="' + (w || 2.2) + '" stroke-linecap="round"/>';
-  function motif(type, x, y, bg) {{
-    const c = x + Z / 2, m = y + Z / 2;
-    let s = '<rect x="' + x + '" y="' + y + '" width="' + Z + '" height="' + Z + '" fill="' + bg + '"/>';
-    if (type === 0) for (let r = Z * .42; r > 3; r -= Z * .1) s += '<circle cx="' + c + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + LIGHT + '" stroke-width="2"/>';
-    if (type === 1) {{ let d = ""; for (let i = 0; i < 120; i++) {{ const t = i / 120 * Math.PI * 6, r = i / 120 * Z * .42; d += (i ? "L" : "M") + (c + Math.cos(t) * r).toFixed(1) + "," + (m + Math.sin(t) * r).toFixed(1); }} s += L(d); }}
-    if (type === 2) for (let i = 1; i < 6; i++) s += L("M" + (x + 6) + " " + (y + i * Z / 6) + " Q " + c + " " + (y + i * Z / 6 - 6) + " " + (x + Z - 6) + " " + (y + i * Z / 6));
-    if (type === 3) {{ s += L("M" + c + " " + (y + 6) + " L" + c + " " + (y + Z - 6)); for (let i = 0; i < 4; i++) {{ const yy = y + 14 + i * (Z - 24) / 3; s += L("M" + c + " " + (yy + 8) + " Q " + (c - 14) + " " + yy + " " + (c - 18) + " " + (yy - 8)) + L("M" + c + " " + (yy + 8) + " Q " + (c + 14) + " " + yy + " " + (c + 18) + " " + (yy - 8)); }} }}
-    if (type === 4) for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) s += '<circle cx="' + (x + 8 + i * (Z - 16) / 4) + '" cy="' + (y + 8 + j * (Z - 16) / 4) + '" r="' + ((i + j) % 2 ? 2.2 : 3.6) + '" fill="' + LIGHT + '"/>';
-    if (type === 5) {{ for (let i = 0; i < 8; i++) {{ const t = i / 8 * Math.PI * 2; s += L("M" + c + " " + m + " L" + (c + Math.cos(t) * Z * .42).toFixed(1) + " " + (m + Math.sin(t) * Z * .42).toFixed(1), 2); }} s += '<circle cx="' + c + '" cy="' + m + '" r="' + (Z * .14) + '" fill="' + LIGHT + '"/>'; }}
-    if (type === 6) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {{ const xx = x + Z / 6 + i * Z / 3, yy = y + Z / 6 + j * Z / 3; s += L("M" + (xx - 6) + " " + yy + " L" + (xx + 6) + " " + yy + " M" + xx + " " + (yy - 6) + " L" + xx + " " + (yy + 6), 2); }}
-    return s;
-  }}
-  let s = "", k = 0;
-  for (let j = 0; j < H / Z; j++) for (let i = 0; i < W / Z; i++) s += motif((i * 3 + j * 5 + (k++ % 2)) % 7, i * Z, j * Z, (i + j) % 2 ? DYE : shade(DYE));
-  for (let i = 0; i <= W / Z; i++) s += '<line x1="' + i * Z + '" y1="0" x2="' + i * Z + '" y2="' + H + '" stroke="' + LIGHT + '" stroke-opacity=".25"/>';
-  for (let j = 0; j <= H / Z; j++) s += '<line x1="0" y1="' + j * Z + '" x2="' + W + '" y2="' + j * Z + '" stroke="' + LIGHT + '" stroke-opacity=".25"/>';
-  document.getElementById("band").innerHTML = s;
-}}
+{t['hero']}}}
 </script>
 </body>
 </html>
