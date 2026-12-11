@@ -1,7 +1,7 @@
 /* GoatCounter analytics for this subject. Privacy-friendly: no cookies, no personal data.
    To switch it on or move it, set GC_CODE to the GoatCounter site code (the "xyz" in xyz.goatcounter.com). */
 (function () {
-  var GC_CODE = "";
+  var GC_CODE = "jurism";
   var q = [];
   window.jurismEvent = function (name, label) {
     var seg = location.pathname.split("/").filter(function (x) { return x && x !== "index.html"; });
