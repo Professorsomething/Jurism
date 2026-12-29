@@ -87,6 +87,18 @@ def page(land):
 </body>
 </html>
 '''
-for land, d in [(True, "land-law"), (False, "company-law")]:
+BASE = "https://jurism.pages.dev"
+def social(d, title, desc):
+    return (f'<link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="Jurism">'
+            f'<meta property="og:title" content="{title} · Jurism"><meta property="og:description" content="{desc}">'
+            f'<meta property="og:url" content="{BASE}/{d}/"><meta property="og:image" content="{BASE}/og-image.png">'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="Jurism: learning through guided reasoning">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{BASE}/og-image.png">\n')
+for land, d, title, desc in [(True, "land-law", "Land Law", "Land Law past questions and answers and MCQ practice, built from the class notes."),
+                             (False, "company-law", "Company Law", "Company Law past questions and answers and a quiz under CAMA 2020, built from the class notes.")]:
     os.makedirs(f"{root}/{d}", exist_ok=True)
-    open(f"{root}/{d}/index.html", "w").write(page(land))
+    h = page(land)
+    i = h.index("</head>")
+    open(f"{root}/{d}/index.html", "w").write(h[:i] + social(d, title, desc) + h[i:])
